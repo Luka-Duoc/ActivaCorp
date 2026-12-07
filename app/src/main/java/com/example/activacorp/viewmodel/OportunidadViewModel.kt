@@ -2,8 +2,10 @@ package com.example.activacorp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.activacorp.data.local.entity.HistorialEntity
 import com.example.activacorp.data.local.entity.OportunidadEntity
 import com.example.activacorp.data.repository.EventoRepository
+import com.example.activacorp.data.repository.HistorialRepository
 import com.example.activacorp.data.repository.OportunidadRepository
 import com.example.activacorp.data.repository.UsuarioRepository
 import com.example.activacorp.model.enums.EstadoGestion
@@ -19,11 +21,15 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.activacorp.data.local.SessionDataStore
+import kotlinx.coroutines.flow.firstOrNull
 
 class OportunidadViewModel(
     private val oportunidadRepository: OportunidadRepository,
     private val eventoRepository: EventoRepository,
-    private val usuarioRepository: UsuarioRepository
+    private val usuarioRepository: UsuarioRepository,
+    private val historialRepository: HistorialRepository,
+    private val sessionDataStore: SessionDataStore
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(OportunidadUiState())
@@ -178,6 +184,7 @@ class OportunidadViewModel(
                 errorFechaDeteccion = null,
                 errorPrioridad = null,
                 errorFuente = null,
+                errRespons = null,
                 mensajeError = null
             )
         }
@@ -208,14 +215,17 @@ class OportunidadViewModel(
         val errPrioridad = if (prioridadNum == null || prioridadNum !in 1..5) "Ingresa un nivel entre 1 y 5" else null
         val errFuente = if (st.fuente.isBlank()) "La fuente de deteccion no puede estar vacia" else null
 
-        if (errNombre != null || errDesc != null || errFecha != null || errPrioridad != null || errFuente != null) {
+        val errRespons = if (st.responsable == 0L) "Debes seleccionar un responsable" else null
+
+        if (errNombre != null || errDesc != null || errFecha != null || errPrioridad != null || errFuente != null || errRespons != null) {
             _estado.update {
                 it.copy(
                     errorNombre = errNombre,
                     errorDescripcion = errDesc,
                     errorFechaDeteccion = errFecha,
                     errorPrioridad = errPrioridad,
-                    errorFuente = errFuente
+                    errorFuente = errFuente,
+                    errRespons = errRespons
                 )
             }
             return
@@ -226,6 +236,8 @@ class OportunidadViewModel(
 
         viewModelScope.launch {
             try {
+                val usuarioLogueado = sessionDataStore.sesionUsuario.firstOrNull()
+
                 val oportunidadAProcesar = OportunidadEntity(
                     id = st.oportunidadIdEnEdicion ?: 0,
                     eventoId = st.eventoId,
@@ -234,7 +246,7 @@ class OportunidadViewModel(
                     descripcion = st.descripcion.trim(),
                     fuente = st.fuente.trim(),
                     fechaDeteccion = st.fechaDeteccion.trim(),
-                    responsable = st.responsable.takeIf { it != 0L },
+                    responsable = st.responsable,
                     prioridad = prioridad,
                     potencial = st.potencial,
                     estado = st.estado,
@@ -244,6 +256,16 @@ class OportunidadViewModel(
 
                 if (st.oportunidadIdEnEdicion != null) {
                     oportunidadRepository.actualizarOportunidad(oportunidadAProcesar)
+
+                    if (usuarioLogueado != null) {
+                        historialRepository.insertar(
+                            HistorialEntity(
+                                titulo = "Oportunidad actualizada",
+                                mensaje = "Se actualizo '${oportunidadAProcesar.nombre}' (Estado: ${oportunidadAProcesar.estado})",
+                                id_responsable = usuarioLogueado.id
+                            )
+                        )
+                    }
                 } else {
                     oportunidadRepository.insertarOportunidades(oportunidadAProcesar)
                 }
@@ -262,6 +284,7 @@ class OportunidadViewModel(
                         errorFechaDeteccion = null,
                         errorPrioridad = null,
                         errorFuente = null,
+                        errRespons = null,
                         mensajeError = null
                     )
                 }
@@ -290,6 +313,7 @@ class OportunidadViewModel(
                 errorPrioridad = null,
                 errorFechaDeteccion = null,
                 errorFuente = null,
+                errRespons = null,
                 mensajeError = null
             )
         }

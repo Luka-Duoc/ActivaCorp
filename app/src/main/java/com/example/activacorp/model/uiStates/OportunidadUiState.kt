@@ -39,5 +39,6 @@ data class OportunidadUiState(
     val errorFechaDeteccion: String? = null,
     val errorPrioridad: String? = null,
     val errorFuente: String? = null,
+    val errRespons: String? = null,
     val mensajeError: String? = null,
 )

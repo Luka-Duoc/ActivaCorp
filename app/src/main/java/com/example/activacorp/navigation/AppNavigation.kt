@@ -72,7 +72,9 @@ fun AppNavigation() {
         OportunidadViewModel(
             oportunidadRepository = container.oportunidadRepository,
             usuarioRepository = container.usuarioRepository,
-            eventoRepository = container.eventoRepository
+            eventoRepository = container.eventoRepository,
+            historialRepository = container.historialRepository,
+            sessionDataStore = sessionDataStore
         )
     }
     val organizacionViewModel: OrganizacionViewModel = viewModel {

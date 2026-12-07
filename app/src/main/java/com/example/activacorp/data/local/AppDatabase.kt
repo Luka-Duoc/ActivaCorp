@@ -8,6 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.activacorp.data.local.dao.ComunaDao
 import com.example.activacorp.data.local.dao.ContactoDao
 import com.example.activacorp.data.local.dao.EventoDao
+import com.example.activacorp.data.local.dao.HistorialDao
 import com.example.activacorp.data.local.dao.OportunidadDao
 import com.example.activacorp.data.local.dao.OrganizacionDao
 import com.example.activacorp.data.local.dao.RegionDao
@@ -17,6 +18,7 @@ import com.example.activacorp.data.local.dao.UsuarioDao
 import com.example.activacorp.data.local.entity.ComunaEntity
 import com.example.activacorp.data.local.entity.ContactoEntity
 import com.example.activacorp.data.local.entity.EventoEntity
+import com.example.activacorp.data.local.entity.HistorialEntity
 import com.example.activacorp.data.local.entity.OportunidadEntity
 import com.example.activacorp.data.local.entity.OrganizacionEntity
 import com.example.activacorp.data.local.entity.RegionEntity
@@ -30,6 +32,7 @@ import com.example.activacorp.data.local.seed.OrganizacionSeed
 import com.example.activacorp.data.local.seed.RegionSeed
 import com.example.activacorp.data.local.seed.ResultadoSeed
 import com.example.activacorp.data.local.seed.SeguimientoSeed
+import com.example.activacorp.data.local.seed.UsuarioSeed
 
 
 @Database(
@@ -43,7 +46,8 @@ import com.example.activacorp.data.local.seed.SeguimientoSeed
         ContactoEntity::class,
         SeguimientoEntity::class,
         ResultadoEntity::class,
-    ], version = 6, exportSchema = false
+        HistorialEntity::class
+    ], version = 7, exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun UsuarioDao(): UsuarioDao
@@ -58,6 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun SeguimientoDao(): SeguimientoDao
 
     abstract fun ResultadoDao(): ResultadoDao
+    abstract fun HistorialDao(): HistorialDao
 
     companion object {
         @Volatile
@@ -84,6 +89,28 @@ abstract class AppDatabase : RoomDatabase() {
                             db.execSQL(
                                 "INSERT INTO comunas (id, idRegion,nombre) VALUES (?, ?, ?)",
                                 arrayOf(comuna.id, comuna.idRegion, comuna.nombre)
+                            )
+                        }
+                        UsuarioSeed.listaUsuario.forEach { usuario ->
+                            db.execSQL(
+                                """
+                                    INSERT INTO usuarios (
+                                    id,
+                                    nombre,
+                                    correo,
+                                    clave,
+                                    rol,
+                                    activo
+                                    ) VALUES (?,?,?,?,?,?)                   
+                                """.trimIndent(),
+                                arrayOf(
+                                    usuario.id,
+                                    usuario.nombre,
+                                    usuario.correo,
+                                    usuario.clave,
+                                    usuario.rol,
+                                    usuario.activo
+                                )
                             )
                         }
                         OrganizacionSeed.listaOrganizaciones.forEach { organizacion ->

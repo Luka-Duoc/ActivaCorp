@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.activacorp.data.repository.ComunaRepository
 import com.example.activacorp.data.repository.ContactoRepository
 import com.example.activacorp.data.repository.EventoRepository
+import com.example.activacorp.data.repository.HistorialRepository
 import com.example.activacorp.data.repository.offlineRepositories.OfflineComunaRepository
 import com.example.activacorp.data.repository.offlineRepositories.OfflineContactoRepository
 import com.example.activacorp.data.repository.offlineRepositories.OfflineEventoRepository
@@ -19,6 +20,7 @@ import com.example.activacorp.data.repository.RegionRepository
 import com.example.activacorp.data.repository.ResultadoRepository
 import com.example.activacorp.data.repository.SeguimientoRepository
 import com.example.activacorp.data.repository.UsuarioRepository
+import com.example.activacorp.data.repository.offlineRepositories.OfflineHistorialRepository
 
 interface AppContainer {
     val usuarioRepository: UsuarioRepository
@@ -33,6 +35,7 @@ interface AppContainer {
     val seguimientoRepository: SeguimientoRepository
 
     val resultadoRepository: ResultadoRepository
+    val historialRepository: HistorialRepository
 
 }
 
@@ -70,5 +73,10 @@ class AppDataContainer(private val context: Context) : AppContainer {
     override val resultadoRepository: ResultadoRepository by lazy {
         OfflineResultadoRepository(database.ResultadoDao())
     }
+
+    override val historialRepository: HistorialRepository by lazy {
+        OfflineHistorialRepository(database.HistorialDao())
+    }
+
 
 }

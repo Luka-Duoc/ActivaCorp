@@ -40,6 +40,7 @@ import com.example.activacorp.ui.screen.crearOportunidades
 import com.example.activacorp.ui.screen.tab.contactoScreen
 import com.example.activacorp.viewmodel.ContactoViewModel
 import com.example.activacorp.viewmodel.EventoPostViewModel
+import com.example.activacorp.viewmodel.HistorialViewModel
 import com.example.activacorp.viewmodel.OrganizacionViewModel
 import com.example.activacorp.viewmodel.SeguimientoViewModel
 
@@ -98,6 +99,9 @@ fun AppNavigation() {
             resultadoRepository = container.resultadoRepository)
     }
 
+    val historialViewModel: HistorialViewModel = viewModel {
+        HistorialViewModel(historialRepository = container.historialRepository)
+    }
 
     var hasCameraPermission by remember {
         mutableStateOf(

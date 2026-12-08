@@ -37,6 +37,7 @@ import com.example.activacorp.ui.screen.VistaEventoCard
 import com.example.activacorp.ui.screen.creacionContactoScreen
 import com.example.activacorp.viewmodel.OportunidadViewModel
 import com.example.activacorp.ui.screen.crearOportunidades
+import com.example.activacorp.ui.screen.tab.HistorialScreen
 import com.example.activacorp.ui.screen.tab.contactoScreen
 import com.example.activacorp.viewmodel.ContactoViewModel
 import com.example.activacorp.viewmodel.EventoPostViewModel
@@ -160,7 +161,8 @@ fun AppNavigation() {
                 eventoViewModel = eventosViewModel,
                 oportunidadViewModel = oportunidadViewModel,
                 organizacionViewModel = organizacionViewModel,
-                contactoViewModel = contactoViewModel
+                contactoViewModel = contactoViewModel,
+                historialViewModel
             )
         }
         composable("qrCamara") {
@@ -207,6 +209,10 @@ fun AppNavigation() {
 
         composable("crearSeguimiento") {
             FormSeguimiento(navController, seguimientoViewModel)
+        }
+
+        composable("historial") {
+            HistorialScreen(navController, historialViewModel)
         }
 
     }

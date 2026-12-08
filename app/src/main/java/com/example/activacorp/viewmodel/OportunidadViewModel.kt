@@ -184,7 +184,6 @@ class OportunidadViewModel(
                 errorFechaDeteccion = null,
                 errorPrioridad = null,
                 errorFuente = null,
-                errRespons = null,
                 mensajeError = null
             )
         }
@@ -197,6 +196,17 @@ class OportunidadViewModel(
     fun eliminar(oportunidad: OportunidadEntity, onDelete: () -> Unit = {}) {
         viewModelScope.launch {
             try {
+
+                val usuarioLogueado = sessionDataStore.sesionUsuario.firstOrNull()
+                if (usuarioLogueado != null) {
+                    historialRepository.insertar(
+                        HistorialEntity(
+                            titulo = "Oportunidad eliminada",
+                            mensaje = "Se elimino '${oportunidad.nombre}' ",
+                            id_responsable = usuarioLogueado.id
+                        )
+                    )
+                }
                 oportunidadRepository.eliminarOportunidad(oportunidad)
                 onDelete()
             } catch (e: Exception) {
@@ -215,17 +225,14 @@ class OportunidadViewModel(
         val errPrioridad = if (prioridadNum == null || prioridadNum !in 1..5) "Ingresa un nivel entre 1 y 5" else null
         val errFuente = if (st.fuente.isBlank()) "La fuente de deteccion no puede estar vacia" else null
 
-        val errRespons = if (st.responsable == 0L) "Debes seleccionar un responsable" else null
-
-        if (errNombre != null || errDesc != null || errFecha != null || errPrioridad != null || errFuente != null || errRespons != null) {
+        if (errNombre != null || errDesc != null || errFecha != null || errPrioridad != null || errFuente != null) {
             _estado.update {
                 it.copy(
                     errorNombre = errNombre,
                     errorDescripcion = errDesc,
                     errorFechaDeteccion = errFecha,
                     errorPrioridad = errPrioridad,
-                    errorFuente = errFuente,
-                    errRespons = errRespons
+                    errorFuente = errFuente
                 )
             }
             return
@@ -284,7 +291,6 @@ class OportunidadViewModel(
                         errorFechaDeteccion = null,
                         errorPrioridad = null,
                         errorFuente = null,
-                        errRespons = null,
                         mensajeError = null
                     )
                 }
@@ -313,7 +319,6 @@ class OportunidadViewModel(
                 errorPrioridad = null,
                 errorFechaDeteccion = null,
                 errorFuente = null,
-                errRespons = null,
                 mensajeError = null
             )
         }

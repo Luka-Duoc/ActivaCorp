@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import com.example.activacorp.model.enums.RolUsuario
+import com.example.activacorp.ui.screen.tab.HistorialScreen
 import com.example.activacorp.ui.screen.tab.contactoScreen
 import com.example.activacorp.ui.screen.tab.listaEjecutivosScreen
 import com.example.activacorp.ui.screen.tab.tabCuenta
@@ -41,6 +43,7 @@ import com.example.activacorp.ui.screen.tab.tabOportunidades
 import com.example.activacorp.ui.screen.tab.tabOrganizaciones
 import com.example.activacorp.viewmodel.ContactoViewModel
 import com.example.activacorp.viewmodel.EventoViewModel
+import com.example.activacorp.viewmodel.HistorialViewModel
 import com.example.activacorp.viewmodel.OportunidadViewModel
 import com.example.activacorp.viewmodel.OrganizacionViewModel
 import com.example.activacorp.viewmodel.UsuarioViewModel
@@ -67,7 +70,8 @@ fun CuentaScreen(
     eventoViewModel: EventoViewModel,
     oportunidadViewModel: OportunidadViewModel,
     organizacionViewModel: OrganizacionViewModel,
-    contactoViewModel: ContactoViewModel
+    contactoViewModel: ContactoViewModel,
+    historialViewModel: HistorialViewModel
 ) {
     val estadoGlobal by viewModel.estado.collectAsState() // control de estado para el renderizado dinamico.
 
@@ -94,7 +98,8 @@ fun CuentaScreen(
                 ItemNav("Cuenta", Icons.Default.Person),
                 ItemNav("Oportunidades", Icons.Default.Campaign),
                 ItemNav("Ejecutivos", Icons.Default.Group),
-                ItemNav("Contacto", Icons.Default.People)
+                ItemNav("Contacto", Icons.Default.People),
+                ItemNav("historial", Icons.Default.History)
             )
 
             marketing -> listOf(
@@ -194,6 +199,7 @@ fun CuentaScreen(
                     )
 
                     "Contacto" -> contactoScreen(navController, contactoViewModel)
+                    "historial" -> HistorialScreen(navController, historialViewModel)
                 }
             }
         }

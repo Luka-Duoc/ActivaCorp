@@ -40,10 +40,11 @@ class HistorialViewModel(
         }
     }
 
-    fun eliminarHistorial(historial: HistorialEntity) {
+    fun eliminarPorId(id: Long) {
         viewModelScope.launch {
             try {
-                historialRepository.eliminarPorId(historial.id)
+                historialRepository.eliminarPorId(id)
+                _estado.update { it.copy(mensajeError = null) }
             } catch (e: Exception) {
                 _estado.update { it.copy(mensajeError = "Error al eliminar: ${e.message}") }
             }

@@ -2,8 +2,9 @@ package com.example.activacorp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.activacorp.data.local.entity.HistorialEntity
 import com.example.activacorp.data.repository.HistorialRepository
+import com.example.activacorp.model.HistorialConResponsable
+import com.example.activacorp.model.enums.FiltroHistorial
 import com.example.activacorp.model.uiStates.HistorialUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,30 @@ class HistorialViewModel(
         obtenerTodos()
     }
 
+    private fun aplicarFiltro(
+        lista: List<HistorialConResponsable>,
+        filtro: FiltroHistorial
+    ): List<HistorialConResponsable> {
+        return when (filtro) {
+            FiltroHistorial.TODOS -> lista
+            FiltroHistorial.OPORTUNIDADES -> lista.filter {
+                it.titulo.contains("Oportunidad", ignoreCase = true)
+            }
+            FiltroHistorial.EVENTOS -> lista.filter {
+                it.titulo.contains("Evento", ignoreCase = true)
+            }
+        }
+    }
+
+    fun onFiltroChange(nuevoFiltro: FiltroHistorial) {
+        _estado.update { current ->
+            current.copy(
+                filtroSeleccionado = nuevoFiltro,
+                historialesFiltrados = aplicarFiltro(current.historiales, nuevoFiltro)
+            )
+        }
+    }
+
     fun obtenerTodos() {
         viewModelScope.launch {
             historialRepository.obtenerHistorialConResponsable()
@@ -30,9 +55,10 @@ class HistorialViewModel(
                     _estado.update { it.copy(mensajeError = "Error al cargar el historial: ${e.message}") }
                 }
                 .collect { lista ->
-                    _estado.update {
-                        it.copy(
+                    _estado.update { current ->
+                        current.copy(
                             historiales = lista,
+                            historialesFiltrados = aplicarFiltro(lista, current.filtroSeleccionado),
                             mensajeError = null
                         )
                     }

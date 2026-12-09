@@ -4,10 +4,13 @@ package com.example.activacorp.viewmodel
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.activacorp.data.local.SessionDataStore
 import com.example.activacorp.data.local.entity.ComunaEntity
 import com.example.activacorp.data.local.entity.EventoEntity
+import com.example.activacorp.data.local.entity.HistorialEntity
 import com.example.activacorp.data.repository.ComunaRepository
 import com.example.activacorp.data.repository.EventoRepository
+import com.example.activacorp.data.repository.HistorialRepository
 import com.example.activacorp.data.repository.OrganizacionRepository
 import com.example.activacorp.model.EventoQr
 import com.example.activacorp.model.uiStates.EventoUiState
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -29,7 +33,9 @@ import java.util.Locale
 class EventoViewModel(
     private val eventoRepository: EventoRepository,
     private val comunaRepository: ComunaRepository,
-    private val organizacionRepository: OrganizacionRepository
+    private val organizacionRepository: OrganizacionRepository,
+    private val sessionDataStore: SessionDataStore,
+    private val historialRepository: HistorialRepository
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(EventoUiState())
@@ -204,6 +210,17 @@ class EventoViewModel(
         viewModelScope.launch {
             try {
                 eventoRepository.eliminar(evento)
+
+                val usuarioLogueado = sessionDataStore.sesionUsuario.firstOrNull()
+                if (usuarioLogueado != null) {
+                    historialRepository.insertar(
+                        HistorialEntity(
+                            titulo = "Evento eliminada",
+                            mensaje = "Se elimino '${evento.nombre}' ",
+                            id_responsable = usuarioLogueado.id
+                        )
+                    )
+                }
                 onExito()
             } catch (e: Exception) {
                 _estado.update { it.copy(mensajeError = "Error al eliminar el evento: ${e.message}") }
@@ -304,6 +321,16 @@ class EventoViewModel(
                 )
                 if (st.eventoIdEnEdicion != null) {
                     eventoRepository.actualizar(eventoAProcesar)
+                    val usuarioLogueado = sessionDataStore.sesionUsuario.firstOrNull()
+                    if (usuarioLogueado != null) {
+                        historialRepository.insertar(
+                            HistorialEntity(
+                                titulo = "Evento actualizado",
+                                mensaje = "Se actualizo '${st.nombre}' ${st.tipo} ",
+                                id_responsable = usuarioLogueado.id
+                            )
+                        )
+                    }
                 } else {
                     eventoRepository.insertar(eventoAProcesar)
                 }

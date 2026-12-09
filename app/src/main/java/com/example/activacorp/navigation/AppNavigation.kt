@@ -66,7 +66,9 @@ fun AppNavigation() {
         EventoViewModel(
             eventoRepository = container.eventoRepository,
             comunaRepository = container.comunaRepository,
-            organizacionRepository = container.organizacionRepository
+            organizacionRepository = container.organizacionRepository,
+            sessionDataStore = sessionDataStore,
+            historialRepository = container.historialRepository
         )
     }
     val eventoPostViewModel: EventoPostViewModel = viewModel()

@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.activacorp.model.enums.FiltroHistorial
 import com.example.activacorp.viewmodel.HistorialViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,14 +44,6 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
             CenterAlignedTopAppBar(
                 title = {
                     Text("Historial de Cambios")
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
-                        )
-                    }
                 }
             )
         }
@@ -63,10 +56,25 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    "Registro de actualizaciones de oportunidades",
+                    "Registro de actualizaciones de oportunidades y eventos",
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge
                 )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+            ) {
+                FiltroHistorial.entries.forEach { filtro ->
+                    FilterChip(
+                        selected = estado.filtroSeleccionado == filtro,
+                        onClick = { viewModel.onFiltroChange(filtro) },
+                        label = { Text(filtro.etiqueta) }
+                    )
+                }
             }
 
             estado.mensajeError?.let { error ->
@@ -79,8 +87,7 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                         .padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
-
-            if (estado.historiales.isEmpty()) {
+            if (estado.historialesFiltrados.isEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -98,7 +105,7 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
-                    items(items = estado.historiales, key = { it.id }) { historial ->
+                    items(items = estado.historialesFiltrados, key = { it.id }) { historial ->
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -112,7 +119,7 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                                         .fillMaxSize(),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    //Eliminar
+                                    // Eliminar
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.End
@@ -134,7 +141,7 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                                     ) {
                                         Text(
                                             modifier = Modifier.padding(4.dp),
-                                            text = "TItulo",
+                                            text = "Título",
                                             textAlign = TextAlign.Center,
                                             style = MaterialTheme.typography.titleSmall
                                         )
@@ -151,7 +158,7 @@ fun HistorialScreen(navController: NavController, viewModel: HistorialViewModel)
                                         MaterialTheme.colorScheme.onSurface
                                     )
 
-                                    //  Mensaje
+                                    // Mensaje
                                     Column(
                                         modifier = Modifier.padding(16.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally

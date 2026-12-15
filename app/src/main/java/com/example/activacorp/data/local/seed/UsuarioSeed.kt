@@ -8,24 +8,24 @@ object UsuarioSeed {
     val listaUsuario = listOf(
         UsuarioEntity(
             id = 1L,
-            nombre = "Supervisor",
-            correo = "sup@supervisor.cl",
+            nombre = "Ignacio Battistoni",
+            correo = "ignacio@supervisor.cl",
             clave = "123456",
             rol = RolUsuario.SUPERVISOR.name,
             activo = true
         ),
         UsuarioEntity(
             id = 2L,
-            nombre = "Ejecutivo",
-            correo = "eje@ejecutivo.cl",
+            nombre = "Camila Soto",
+            correo = "camila@ejecutivo.cl",
             clave = "123456",
             rol = RolUsuario.EJECUTIVO.name,
             activo = true
         ),
         UsuarioEntity(
             id = 3L,
-            nombre = "Marketing",
-            correo = "mar@marketing.cl",
+            nombre = "Cristopher",
+            correo = "cris@marketing.cl",
             clave = "123456",
             rol = RolUsuario.MARKETING.name,
             activo = true

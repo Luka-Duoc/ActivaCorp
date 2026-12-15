@@ -7,7 +7,7 @@ object RetroFitInstance {
 
     val api: ApiService by lazy {
         Retrofit.Builder()
-            .baseUrl("https://firestore.googleapis.com/v1/projects/activacorp-9507a/databases/(default)/documents/")
+            .baseUrl("https://firestore.googleapis.com/v1/projects/activacorp-83109/databases/(default)/documents/")
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)

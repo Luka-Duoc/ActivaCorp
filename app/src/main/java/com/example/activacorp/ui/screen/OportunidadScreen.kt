@@ -86,7 +86,7 @@ fun OportunidadScreen(
                     titleContentColor = Color.White,
                 ),
                 title = {
-                    Text(if (estado.oportunidadIdEnEdicion != null) "Editar Oportunidad" else "Nueva Oportunidad")
+                    Text("OPORTUNIDADES")
                 }
             )
         },
@@ -425,7 +425,7 @@ fun createNotification(context: Context) {
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setContentTitle("ActivaCorp dice que")
         .setContentText("Listo, notificacion!!")
-        .setStyle(NotificationCompat.BigTextStyle().bigText("El nacho es wekoo"))
+        .setStyle(NotificationCompat.BigTextStyle().bigText("Notificacion de oportunidad"))
         .addAction(android.R.drawable.ic_menu_view, "Ver oportunidad", null)
         .setContentIntent(pendingIntent)
         .setAutoCancel(true)

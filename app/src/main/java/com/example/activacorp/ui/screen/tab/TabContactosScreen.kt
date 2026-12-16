@@ -51,7 +51,7 @@ fun contactoScreen(
                     titleContentColor = androidx.compose.ui.graphics.Color.White,
                 ),
                 title = {
-                    Text( if(estado.contactoIdEdicion != null) "Editar Contacto" else "Nuevo Contacto" )
+                    Text("CONTACTOS")
                 }
             )
         },

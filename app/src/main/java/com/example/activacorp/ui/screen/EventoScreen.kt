@@ -568,7 +568,7 @@ fun VistaEventoCard(
                     titleContentColor = androidx.compose.ui.graphics.Color.White,
                 ),
                 title = {
-                    Text( if(estado.eventoIdEnEdicion != null) "Editar Evento" else "Nuevo Evento" )
+                    Text("EVENTOS")
                 }
             )
         },

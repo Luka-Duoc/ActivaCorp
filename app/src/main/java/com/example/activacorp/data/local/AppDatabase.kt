@@ -27,6 +27,7 @@ import com.example.activacorp.data.local.entity.SeguimientoEntity
 import com.example.activacorp.data.local.entity.UsuarioEntity
 import com.example.activacorp.data.local.seed.ComunaSeed
 import com.example.activacorp.data.local.seed.ContactosSeed
+import com.example.activacorp.data.local.seed.EventoSeed
 import com.example.activacorp.data.local.seed.OportunidadSeed
 import com.example.activacorp.data.local.seed.OrganizacionSeed
 import com.example.activacorp.data.local.seed.RegionSeed
@@ -174,6 +175,32 @@ abstract class AppDatabase : RoomDatabase() {
                                     oportunidad.estado.name,
                                     oportunidad.fechaActualizacion,
                                     oportunidad.observaciones
+                                )
+                            )
+                        }
+                        EventoSeed.listaEvento.forEach { evento ->
+                            db.execSQL(
+                                """
+                                        INSERT INTO eventos (
+                                            id, nombre, tipo, fechaInicio, fechaTermino,
+                                            horario, direccion, comuna, organizacion,
+                                            cantAsistentes, requisitos, costosReferenciales, observaciones
+                                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                        """.trimIndent(),
+                                arrayOf(
+                                    evento.id,
+                                    evento.nombre,
+                                    evento.tipo,
+                                    evento.fechaInicio,
+                                    evento.fechaTermino,
+                                    evento.horario,
+                                    evento.direccion,
+                                    evento.comuna,
+                                    evento.organizacion,
+                                    evento.cantAsistentes,
+                                    evento.requisitos,
+                                    evento.costosReferenciales,
+                                    evento.observaciones
                                 )
                             )
                         }

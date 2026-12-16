@@ -1,5 +1,15 @@
 package com.example.activacorp.ui.screen
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +25,7 @@ import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,10 +46,18 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.activacorp.data.local.entity.OportunidadEntity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.example.activacorp.MainActivity
+import com.example.activacorp.MainActivity.Companion.MY_CHANNEL_ID
 import com.example.activacorp.viewmodel.OportunidadViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,7 +65,9 @@ import com.example.activacorp.viewmodel.OportunidadViewModel
 fun OportunidadScreen(
     navController: NavController,
     viewModel: OportunidadViewModel,
-    rol: String
+    rol: String,
+    hasNotificationPermission: Boolean,
+    onRequestPermission: ManagedActivityResultLauncher<String, Boolean>
 ) {
 
 
@@ -132,7 +154,9 @@ fun OportunidadScreen(
                         onEliminar = {
                             viewModel.eliminar(item)
                         },
-                        puedeGestionar = puedeGestionar
+                        puedeGestionar = puedeGestionar,
+                        permisoNotificacion = hasNotificationPermission,
+                        onRequestPermission = onRequestPermission
                     )
                 }
             }
@@ -149,8 +173,20 @@ fun OportunidadCard(
     nombreResponsable: String,
     puedeGestionar: Boolean,
     onEditar: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    permisoNotificacion: Boolean,
+    onRequestPermission: ManagedActivityResultLauncher<String, Boolean>
 ) {
+
+    val context = LocalContext.current
+
+    var permissionGranted by remember {
+        mutableStateOf(permisoNotificacion || context.hasNotificationPermission())
+    }
+
+    LaunchedEffect(Unit) {
+        createChannel(context)
+    }
 
     Column(
         modifier = Modifier
@@ -195,6 +231,17 @@ fun OportunidadCard(
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
+                }
+                IconButton(onClick = {
+                    if (context.hasNotificationPermission()) {
+                        createNotification(context)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        onRequestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }) {
+                    Icon(imageVector = Icons.Default.TrackChanges,
+                        contentDescription = "Seguir oportunidad",
+                        tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -334,4 +381,54 @@ fun OportunidadCard(
             }
         }
     }
+}
+
+fun Context.hasNotificationPermission(): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    } else {
+        true
+    }
+}
+
+fun createChannel(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val channel = NotificationChannel(
+            MY_CHANNEL_ID,
+            "mySuperChannel",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = "Canal de prueba" }
+
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
+    }
+}
+
+@SuppressLint("MissingPermission")
+fun createNotification(context: Context) {
+    if (!context.hasNotificationPermission()) return
+
+    val intent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+    }
+
+    val pendingIntent = PendingIntent.getActivity(
+        context, 0, intent, PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val builder = NotificationCompat.Builder(context, MY_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.sym_call_outgoing)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setContentTitle("ActivaCorp dice que")
+        .setContentText("Listo, notificacion!!")
+        .setStyle(NotificationCompat.BigTextStyle().bigText("El nacho es wekoo"))
+        .addAction(android.R.drawable.ic_menu_view, "Ver oportunidad", null)
+        .setContentIntent(pendingIntent)
+        .setAutoCancel(true)
+
+    NotificationManagerCompat.from(context).notify(1, builder.build())
 }

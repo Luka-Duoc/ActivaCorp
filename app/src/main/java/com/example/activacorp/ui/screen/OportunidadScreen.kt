@@ -425,7 +425,7 @@ fun createNotification(context: Context) {
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setContentTitle("ActivaCorp dice que")
         .setContentText("Listo, notificacion!!")
-        .setStyle(NotificationCompat.BigTextStyle().bigText("El Lukas es wekoo"))
+        .setStyle(NotificationCompat.BigTextStyle().bigText("El nacho es wekoo"))
         .addAction(android.R.drawable.ic_menu_view, "Ver oportunidad", null)
         .setContentIntent(pendingIntent)
         .setAutoCancel(true)

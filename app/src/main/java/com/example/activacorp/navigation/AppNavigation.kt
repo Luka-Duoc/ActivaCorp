@@ -115,11 +115,23 @@ fun AppNavigation() {
         )
     }
 
+    var hasNotificationPermission by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED)
+    }
+
     val launcherPermisoCamara = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { concedido ->
         hasCameraPermission = concedido
     }
+
+    val launcherPermisoNotifications = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()) {
+        concedido ->
+        hasNotificationPermission = concedido
+    }
+
     val estadoUsuario by usuarioViewModel.estado.collectAsState()
     val sesionVerificada by usuarioViewModel.sesionVerificada.collectAsState()
 
@@ -140,7 +152,7 @@ fun AppNavigation() {
         }
 
         composable("oportunidades") {
-            OportunidadScreen(navController, oportunidadViewModel, rol = estadoUsuario.rol)
+            OportunidadScreen(navController, oportunidadViewModel, rol = estadoUsuario.rol, hasNotificationPermission, launcherPermisoNotifications)
         }
         composable("CreacionOportunidad") {
             crearOportunidades(
@@ -180,6 +192,7 @@ fun AppNavigation() {
                 }
             )
         }
+
         composable("eventos") {
             EventoScreen(eventosViewModel, navController)
         }

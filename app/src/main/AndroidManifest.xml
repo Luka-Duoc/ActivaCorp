@@ -8,6 +8,10 @@
     <!-- Permiso para peticiones HTTP -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Permiso para enviar notificaciones -->
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
     <!-- Declara la cámara solo una vez -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 

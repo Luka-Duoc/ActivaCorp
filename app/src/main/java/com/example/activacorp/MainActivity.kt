@@ -1,6 +1,14 @@
 package com.example.activacorp
 
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.widget.Button
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.Color
@@ -18,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Modifier
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.example.activacorp.ui.theme.BackgroundDark
 import com.example.activacorp.ui.theme.PurpleAccent
 import com.example.activacorp.ui.theme.PurplePrimary
@@ -30,10 +40,16 @@ import com.example.activacorp.viewmodel.QrViewModel
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        const val MY_CHANNEL_ID = "channelID"
+    }
+
     private val qrViewModel: QrViewModel by viewModels()
 
     // Estado para controlar si tenemos permiso
     private var hasCameraPermission by mutableStateOf(false)
+
+    private var hasNotificationPermission by mutableStateOf(false)
 
     // Registro para solicitar permisos
     private val requestPermissionLauncher = registerForActivityResult(
@@ -44,6 +60,15 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Permiso de cámara concedido", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Se necesita permiso de cámara para escanear QR", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val requestPermissionNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        isGranted -> hasNotificationPermission = isGranted
+        if (isGranted) {
+            Toast.makeText(this, "Permiso de notificaciones concedido", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Se necesita permiso para mandar notificaciones", Toast.LENGTH_LONG).show()
         }
     }
 
